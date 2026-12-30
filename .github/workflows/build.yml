@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -25,12 +28,22 @@ jobs:
           npm install -D @capacitor/cli@8
           npx cap init "Pay Irfan" com.payirfan.app --web-dir www
           npx cap add android
+      - name: Set app icon
+        run: |
+          res=android/app/src/main/res
+          rm -rf $res/mipmap-anydpi-v26
+          for f in $res/mipmap-*/ic_launcher*.png; do
+            size=$(identify -format "%wx%h" "$f")
+            convert logo.png -resize "$size" -background "#1c2935" -gravity center -extent "$size" "$f"
+          done
       - name: Build APK
         run: |
           cd android
           ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v6
-        with:
-          name: PayIrfan-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk PayIrfan.apk
+          gh release create "v${{ github.run_number }}" PayIrfan.apk --title "Pay Irfan ${{ github.run_number }}" --notes "Android app"
           
