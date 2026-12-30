@@ -87,7 +87,7 @@ jobs:
               '<item name="android:windowNoTitle">true</item>'
           ]:
               if item not in block:
-                  s = s[:end] + "    " + item + "\\n    " + s[end:]
+                  s = s[:end] + "    " + item + "\n    " + s[end:]
                   end = s.find("</style>", start)
           p.write_text(s)
           PY
