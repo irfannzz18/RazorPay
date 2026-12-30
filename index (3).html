@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>Pay Irfan</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #090909;
+      color: #f5f5f5;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .payment-card {
+      margin: 24px 30px 0;
+      padding: 48px 42px 42px;
+      border-radius: 30px;
+      background: #191919;
+    }
+    .recipient {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      margin-bottom: 54px;
+    }
+    .avatar {
+      width: 112px;
+      height: 112px;
+      flex: 0 0 112px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #78bd00;
+      color: #102000;
+      font-size: 42px;
+      font-weight: 500;
+    }
+    .recipient-name { font-size: 34px; font-weight: 500; }
+    .amount-box {
+      height: 208px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 0 44px;
+      border: 5px solid #a45de7;
+      border-radius: 19px;
+      background: #191919;
+    }
+    .currency { font-size: 66px; font-weight: 700; line-height: 1; }
+    #amount {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 52px;
+      font-weight: 400;
+    }
+    #amount::placeholder { color: #777; opacity: 1; }
+    .bottom {
+      position: fixed;
+      left: 30px;
+      right: 30px;
+      bottom: 30px;
+    }
+    #payButton {
+      width: 100%;
+      height: 146px;
+      border: 0;
+      border-radius: 15px;
+      background: #a765e8;
+      color: #fff;
+      font-size: 38px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #payButton:disabled {
+      background: #444;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+    #status {
+      min-height: 20px;
+      margin-top: 10px;
+      color: #c8c8c8;
+      text-align: center;
+      font-size: 14px;
+    }
+    @media (max-width: 520px) {
+      .payment-card { margin: 16px 15px 0; padding: 28px 22px 30px; border-radius: 20px; }
+      .recipient { gap: 16px; margin-bottom: 34px; }
+      .avatar { width: 64px; height: 64px; flex-basis: 64px; font-size: 26px; }
+      .recipient-name { font-size: 22px; }
+      .amount-box { height: 118px; gap: 14px; padding: 0 22px; border-width: 3px; border-radius: 12px; }
+      .currency { font-size: 40px; }
+      #amount { font-size: 34px; }
+      .bottom { left: 15px; right: 15px; bottom: 18px; }
+      #payButton { height: 76px; border-radius: 9px; font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <main style="height: 100%; overflow: hidden;">
+    <section class="payment-card" aria-label="Payment">
+      <div class="recipient">
+        <div class="avatar" aria-hidden="true">P</div>
+        <div class="recipient-name">Pay Irfan</div>
+      </div>
+
+      <label class="amount-box" for="amount">
+        <span class="currency" aria-hidden="true">₹</span>
+        <input id="amount" type="number" inputmode="decimal"
+          min="1" max="1000000" step="0.01" placeholder="Enter amount"
+          autocomplete="off" aria-label="Enter payment amount">
+      </label>
+    </section>
+  </main>
+
+  <div class="bottom">
+    <button id="payButton" type="button" disabled>Proceed To Pay</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const amountInput = document.getElementById("amount");
+    const payButton = document.getElementById("payButton");
+    const status = document.getElementById("status");
+
+    function validAmount() {
+      const amount = Number(amountInput.value);
+      return Number.isFinite(amount) && amount >= 1 && amount <= 1000000;
+    }
+
+    amountInput.addEventListener("input", () => {
+      payButton.disabled = !validAmount();
+      status.textContent = "";
+    });
+
+    // UI-only for now: no redirect and no payment request is made.
+    payButton.addEventListener("click", () => {
+      if (!validAmount()) return;
+      status.textContent = "Payment gateway integration will be connected through your backend.";
+    });
+  </script>
+</body>
+</html>
