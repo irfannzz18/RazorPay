@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
-  <title>Pay Irfan</title>
+  <title>Pay</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; min-height: 100%; }
@@ -99,7 +99,7 @@
           <div class="avatar" aria-label="Recipient initials">IS</div>
           <button id="qrToggle" type="button" aria-label="Toggle download QR code" aria-expanded="false"></button>
         </div>
-        <div class="recipient-name">Pay Irfan</div>
+        <div class="recipient-name">Pay</div>
       </div>
 
       <label class="amount-box" for="amount">
@@ -118,8 +118,8 @@
   </section>
 
   <div class="bottom">
-    <button id="payButton" type="button" disabled>Proceed To Pay</button>
     <div id="status" role="status" aria-live="polite"></div>
+    <button id="payButton" type="button" disabled>Proceed To Pay</button>
   </div>
 
   <script>
@@ -2473,7 +2473,7 @@ var qrcode = function() {
         key: RAZORPAY_KEY_ID,
         amount: Math.round(Number(amountInput.value) * 100),
         currency: "INR",
-        name: "Pay Irfan",
+        name: "Pay",
         handler: (response) => {
           status.textContent = "Checkout done (not verified): " + response.razorpay_payment_id;
         }
