@@ -54,6 +54,55 @@ jobs:
           done
           # Ensure the application label is exactly Pay.
           sed -i 's/android:label="[^"]*"/android:label="Pay"/' android/app/src/main/AndroidManifest.xml
+      - name: Configure logo-only launch screen
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values-v31
+          cp app/src/main/res/drawable/ic_launcher.png android/app/src/main/res/drawable/pay_splash_logo.png
+          cat > android/app/src/main/res/drawable/pay_splash.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+            <item android:drawable="@android:color/black" />
+            <item>
+              <bitmap
+                android:src="@drawable/pay_splash_logo"
+                android:gravity="center"
+                android:filter="true" />
+            </item>
+          </layer-list>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/res/values/styles.xml")
+          s = p.read_text()
+          marker = '<style name="AppTheme.NoActionBarLaunch"'
+          start = s.find(marker)
+          if start < 0:
+              raise SystemExit("Launch theme not found in generated styles.xml")
+          end = s.find("</style>", start)
+          if end < 0:
+              raise SystemExit("Launch theme closing tag not found")
+          block = s[start:end]
+          for item in [
+              '<item name="android:windowBackground">@drawable/pay_splash</item>',
+              '<item name="android:windowNoTitle">true</item>'
+          ]:
+              if item not in block:
+                  s = s[:end] + "    " + item + "\\n    " + s[end:]
+                  end = s.find("</style>", start)
+          p.write_text(s)
+          PY
+          cat > android/app/src/main/res/values-v31/styles.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+              <item name="windowSplashScreenBackground">#071016</item>
+              <item name="windowSplashScreenAnimatedIcon">@drawable/pay_splash_logo</item>
+              <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+            </style>
+          </resources>
+          EOF
+          test -s android/app/src/main/res/drawable/pay_splash_logo.png
+          grep -q 'windowSplashScreenAnimatedIcon' android/app/src/main/res/values-v31/styles.xml
       - name: Verify launcher resources
         run: |
           test -s android/app/src/main/res/drawable-nodpi/pay_launcher.png
