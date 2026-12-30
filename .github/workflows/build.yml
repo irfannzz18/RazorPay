@@ -30,7 +30,7 @@ jobs:
           npm init -y
           npm install @capacitor/core@8 @capacitor/android@8
           npm install --save-dev @capacitor/cli@8
-          npx cap init "Pay Irfan" com.payirfan.app --web-dir www
+          npx cap init "Pay" com.pay.app --web-dir www
           npx cap add android
       - name: Apply launcher logo
         run: |
@@ -38,19 +38,35 @@ jobs:
           sudo apt-get install -y imagemagick
           source_logo="app/src/main/res/drawable/ic_launcher.png"
           test -s "$source_logo"
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp "$source_logo" android/app/src/main/res/drawable-nodpi/pay_launcher.png
+          # Override every generated raster launcher density with the supplied logo.
           for f in android/app/src/main/res/mipmap-*/ic_launcher.png; do
             test -f "$f" || continue
             size=$(identify -format "%wx%h" "$f")
             convert "$source_logo" -resize "$size" -gravity center -background none -extent "$size" "$f"
           done
+          # Android adaptive icons use this foreground resource on newer launchers.
+          for f in android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml; do
+            if [ -f "$f" ]; then
+              sed -i 's#@drawable/ic_launcher_foreground#@drawable/pay_launcher#g' "$f"
+            fi
+          done
+          # Ensure the application label is exactly Pay.
+          sed -i 's/android:label="[^"]*"/android:label="Pay"/' android/app/src/main/AndroidManifest.xml
+      - name: Verify launcher resources
+        run: |
+          test -s android/app/src/main/res/drawable-nodpi/pay_launcher.png
+          grep -q 'android:label="Pay"' android/app/src/main/AndroidManifest.xml
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
       - name: Publish APK release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk PayIrfan.apk
-          gh release create "v${{ github.run_number }}" PayIrfan.apk --title "Pay Irfan ${{ github.run_number }}" --notes "Automated Android APK build."
+          cp android/app/build/outputs/apk/debug/app-debug.apk Pay.apk
+          gh release create "v${{ github.run_number }}" Pay.apk --title "Pay ${{ github.run_number }}" --notes "Automated Android APK build with Pay launcher branding."
