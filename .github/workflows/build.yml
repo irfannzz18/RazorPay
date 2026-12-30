@@ -9,14 +9,13 @@ concurrency:
   group: pay-apk-main
   cancel-in-progress: false
 
-timeout-minutes: 30
-
 permissions:
   contents: write
 
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
