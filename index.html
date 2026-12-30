@@ -57,7 +57,11 @@
     .currency { font-size: 38px; font-weight: 650; line-height: 1; color: #effaff; }
     #amount { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff; font-size: 34px; font-weight: 450; }
     #amount::placeholder { color: rgba(238,248,255,.52); opacity: 1; }
-    .bottom { width: 100%; max-width: 520px; margin: 20px auto 0; }
+    body { padding-bottom: 112px; }
+    .bottom {
+      position: fixed; z-index: 20; left: 14px; right: 14px; bottom: max(12px, env(safe-area-inset-bottom));
+      width: auto; max-width: 492px; margin: 0 auto;
+    }
     #payButton {
       width: 100%; min-height: 66px; padding: 14px 20px; border: 1px solid rgba(255,255,255,.42);
       border-radius: 18px; background: linear-gradient(135deg, rgba(226,247,255,.34), rgba(133,190,208,.16));
